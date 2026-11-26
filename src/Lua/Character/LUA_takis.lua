@@ -1282,6 +1282,13 @@ Takis_Hook.addHook("Takis_Thinker",function(p)
 	elseif (p.powers[pw_carry] == CR_ROLLOUT)
 		local rock = me.tracer
 		
+		-- fix this weird bug
+		if (p.pflags & PF_JUMPED) or (me.state == S_PLAY_DASH)
+			p.pflags = $ &~PF_THOKKED
+			me.state = S_PLAY_WALK
+			P_MovePlayer(p)
+		end
+		
 		if (rock and rock.valid)
 			if me.state == S_PLAY_FALL
 			or me.state == S_PLAY_MELEE
@@ -2150,7 +2157,7 @@ local function try_pvp_collide(me,thing)
 	
 	local checkforundamage = true
 	if (p.powers[pw_super] or p.powers[pw_invulnerability]) then checkforundamage = false; end
-	if (thing.type == MT_ROLLOUTROCK) then checkforundamage = false; end
+	if (thing.type == MT_ROLLOUTROCK and me.tracer ~= thing) then checkforundamage = false; end
 	
 	--if the thing we're killing ISNT a player, then theyre probably an enemy
 	local candamagemobj = false

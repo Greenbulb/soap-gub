@@ -2859,7 +2859,8 @@ Takis_Hook.addHook("Soap_Thinker",function(p)
 		end
 	elseif (p.powers[pw_carry] == CR_ROLLOUT)
 		-- fix this weird bug
-		if (p.pflags & PF_JUMPED)
+		if (p.pflags & PF_JUMPED) or (me.state == S_PLAY_DASH)
+			p.pflags = $ &~PF_THOKKED
 			me.state = S_PLAY_WALK
 			P_MovePlayer(p)
 		end
@@ -3473,7 +3474,7 @@ local function try_damage_cases(me,thing, p,soap,DealDamage,damagetype)
 	end
 	local checkforundamage = true
 	if (p.powers[pw_super] or p.powers[pw_invulnerability]) then checkforundamage = false; end
-	if (thing.type == MT_ROLLOUTROCK) then checkforundamage = false; end
+	if (thing.type == MT_ROLLOUTROCK and me.tracer ~= thing) then checkforundamage = false; end
 	
 	--hit by pound
 	if ((soap.pounding)
